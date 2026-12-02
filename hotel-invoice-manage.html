@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>发票管理 - 正负冲抵引导</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/settlement.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="icon-rail">
+      <div class="rail-logo">B</div>
+      <a class="rail-item" href="index.html" title="首页">⌂</a>
+      <a class="rail-item" title="运营">☰</a>
+      <a class="rail-item" title="数据">▤</a>
+      <a class="rail-item" title="CRM">◎</a>
+      <a class="rail-item" title="营销">✦</a>
+      <a class="rail-item active" title="财务">¥</a>
+    </aside>
+    <aside class="sidebar">
+      <div class="sidebar-logo">business</div>
+      <nav class="sidebar-nav">
+        <div class="nav-group-title">结算中心</div>
+        <a class="nav-sub-item" href="settlement-home.html">分佣账单</a>
+        <a class="nav-sub-item active" href="hotel-invoice-manage.html">发票管理</a>
+      </nav>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="top-header">
+        <div class="header-search"><span>🔍</span><input type="text" placeholder="搜索"></div>
+        <div class="header-right">
+          <select class="header-select"><option>示例酒店（直销预付）</option></select>
+          <div class="user-info"><div class="user-avatar">酒</div><span>酒店财务</span></div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="detail-header">
+          <h1 class="page-title">发票管理</h1>
+          <a class="btn btn-default btn-sm" href="index.html">返回首页</a>
+        </div>
+
+        <div class="form-card">
+          <div class="form-section-title">开票方信息</div>
+          <div class="info-grid" style="margin:0">
+            <div>
+              <div class="info-row"><span class="info-label">公司名称</span><span class="info-value">示例酒店管理有限公司</span></div>
+              <div class="info-row"><span class="info-label">纳税人识别号</span><span class="info-value">91310000MA1KXXXXXX</span></div>
+              <div class="info-row"><span class="info-label">开户行 / 账号</span><span class="info-value">招商银行 · 1219 **** 6501</span></div>
+            </div>
+            <div>
+              <div class="info-row"><span class="info-label">公司地址</span><span class="info-value">上海市徐汇区漕溪北路 XXX 号</span></div>
+              <div class="info-row"><span class="info-label">公司电话</span><span class="info-value">021-88886666</span></div>
+              <div class="info-row"><span class="info-label">可开票内容</span><span class="info-value">客房房费、服务费等</span></div>
+            </div>
+          </div>
+          <div class="status-banner pending" style="margin-top:12px">
+            提醒：账单调账后可能产生负数欠票。建议将正负账单合并上传做冲抵；超过 4 周未上传发票可能导致直销账款冻结。电子发票支持 PDF / OFD。
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-item">
+            <span class="filter-label">账单时间</span>
+            <input class="filter-input" type="text" value="2025-08-01 ~ 2025-10-31" readonly>
+          </div>
+          <div class="filter-item">
+            <span class="filter-label">业务类型</span>
+            <select class="filter-select"><option>直销预付</option></select>
+          </div>
+          <div class="filter-item">
+            <span class="filter-label">发票状态</span>
+            <select class="filter-select"><option>待开票</option><option>全部</option></select>
+          </div>
+          <div class="filter-item">
+            <span class="filter-label">开票项目</span>
+            <select class="filter-select"><option>全部</option><option>*生活服务*旅游服务</option></select>
+          </div>
+          <div class="filter-actions">
+            <button class="btn btn-primary" type="button" onclick="toast('原型：已按当前条件查询')">查询</button>
+          </div>
+        </div>
+
+        <div class="table-toolbar">
+          <button class="btn btn-primary" type="button" onclick="openMergeUpload()">合并上传发票</button>
+          <span class="table-toolbar-hint">存在负数欠票时，建议合并正负账单上传冲抵</span>
+        </div>
+
+        <div class="table-card table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>账单类型</th>
+                <th>账单周期</th>
+                <th>业务类型</th>
+                <th>开票项目</th>
+                <th class="text-right">本次开票金额</th>
+                <th class="text-right">酒店未开金额</th>
+                <th>开票状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="billBody"></tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 二次确认：建议合并上传 -->
+  <div class="modal-overlay" id="offsetConfirmModal">
+    <div class="modal" style="width:520px">
+      <div class="modal-header">
+        <div class="modal-title">建议合并上传</div>
+        <button class="modal-close" type="button" onclick="closeModal('offsetConfirmModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="status-banner pending" id="offsetConfirmBanner">
+          当前存在负数欠票账单。若仅上传本条正数发票，负数欠票仍会挂账，可能导致直销账款冻结。可将正负账单合并上传做冲抵。
+        </div>
+        <div class="confirm-summary" id="offsetConfirmSummary"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" type="button" onclick="closeModal('offsetConfirmModal')">取消</button>
+        <button class="btn btn-default" type="button" onclick="confirmUploadSingleOnly()">仅上传本条</button>
+        <button class="btn btn-primary" type="button" onclick="confirmGoMerge()">合并上传</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 单条上传 -->
+  <div class="modal-overlay" id="singleUploadModal">
+    <div class="modal" style="width:640px">
+      <div class="modal-header">
+        <div class="modal-title">上传发票</div>
+        <button class="modal-close" type="button" onclick="closeModal('singleUploadModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-amount-line">拟上传发票金额：<strong id="singleAmountText">0.00</strong></div>
+        <table class="data-table" style="margin:12px 0 16px">
+          <thead>
+            <tr>
+              <th>账单周期</th>
+              <th>开票项目</th>
+              <th class="text-right">金额</th>
+            </tr>
+          </thead>
+          <tbody id="singleDetailBody"></tbody>
+        </table>
+        <div class="form-item" style="margin-bottom:14px">
+          <label>发票类型</label>
+          <div class="radio-row">
+            <label><input type="radio" name="singleInvType" value="电子" checked> 电子</label>
+            <label><input type="radio" name="singleInvType" value="纸质"> 纸质</label>
+          </div>
+        </div>
+        <div class="form-item">
+          <label>上传发票</label>
+          <button class="btn-link" type="button" onclick="toast('原型：已选择发票文件')">点击上传</button>
+          <div class="form-hint">电子发票须为 .ofd 或 .pdf 格式</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" type="button" onclick="closeModal('singleUploadModal')">取消</button>
+        <button class="btn btn-primary" type="button" onclick="submitSingleUpload()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 合并上传 -->
+  <div class="modal-overlay" id="mergeUploadModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div class="modal-title">合并上传发票</div>
+        <button class="modal-close" type="button" onclick="closeModal('mergeUploadModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="status-banner info" style="margin-bottom:12px">
+          勾选同业务类型下的正负待开票账单，合计金额为拟上传发票金额。合计须 ≥ 0 后方可提交。
+        </div>
+        <div class="upload-amount-line">拟上传发票金额：<strong id="mergeAmountText">0.00</strong></div>
+        <div class="status-banner danger" id="mergeNegHint" style="display:none;margin-top:8px">
+          当前勾选合计为负，请再勾选正数账单使合计 ≥ 0。
+        </div>
+        <table class="data-table" style="margin-top:12px">
+          <thead>
+            <tr>
+              <th style="width:48px"><input type="checkbox" id="mergeCheckAll" onchange="toggleMergeAll(this.checked)"></th>
+              <th>账单周期</th>
+              <th>业务类型</th>
+              <th>开票项目</th>
+              <th class="text-right">酒店未开金额</th>
+              <th>开票状态</th>
+            </tr>
+          </thead>
+          <tbody id="mergeBody"></tbody>
+        </table>
+        <div class="form-grid" style="margin-top:16px">
+          <div class="form-item">
+            <label>发票类型</label>
+            <div class="radio-row">
+              <label><input type="radio" name="mergeInvType" value="电子" checked> 电子</label>
+              <label><input type="radio" name="mergeInvType" value="纸质"> 纸质</label>
+            </div>
+          </div>
+          <div class="form-item">
+            <label>上传发票</label>
+            <button class="btn-link" type="button" onclick="toast('原型：已选择发票文件')">点击上传</button>
+            <div class="form-hint">电子发票须为 .ofd 或 .pdf 格式</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-default" type="button" onclick="closeModal('mergeUploadModal')">取消</button>
+        <button class="btn btn-primary" type="button" id="mergeSubmitBtn" onclick="submitMergeUpload()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/settlement.js"></script>
+  <script>
+    const fmt = n => Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const round2 = n => Math.round(n * 100) / 100;
+
+    let bills = [
+      { id: 1, billType: '周结', period: '2025-10-13 ~ 2025-10-19', biz: '直销预付', item: '*生活服务*旅游服务', amount: 123.00, status: '待开票' },
+      { id: 2, billType: '周结', period: '2025-10-06 ~ 2025-10-12', biz: '直销预付', item: '*生活服务*旅游服务', amount: 1184.00, status: '待开票' },
+      { id: 3, billType: '周结', period: '2025-09-29 ~ 2025-10-05', biz: '直销预付', item: '*生活服务*旅游服务', amount: 129.00, status: '待开票' },
+      { id: 4, billType: '周结', period: '2025-09-22 ~ 2025-09-28', biz: '直销预付', item: '*生活服务*旅游服务', amount: -230.00, status: '待开票' },
+      { id: 5, billType: '周结', period: '2025-09-01 ~ 2025-09-07', biz: '直销预付', item: '*生活服务*旅游服务', amount: 1223.00, status: '待开票' },
+      { id: 6, billType: '周结', period: '2025-08-18 ~ 2025-08-24', biz: '直销预付', item: '*生活服务*旅游服务', amount: -2104.00, status: '待开票' }
+    ];
+
+    let currentBillId = null;
+    let mergeSelected = new Set();
+
+    function pendingBills() {
+      return bills.filter(b => b.status === '待开票');
+    }
+
+    function negativePending() {
+      return pendingBills().filter(b => b.amount < 0);
+    }
+
+    function amountClass(n) {
+      return n < 0 ? 'amount-neg' : '';
+    }
+
+    function renderList() {
+      const body = document.getElementById('billBody');
+      body.innerHTML = bills.map(b => {
+        const canUpload = b.status === '待开票';
+        const ops = canUpload
+          ? `<button class="btn-link" type="button" onclick="onClickUpload(${b.id})">上传发票</button>
+             <button class="btn-link" type="button" onclick="toast('原型：账单明细占位')">账单明细</button>
+             <button class="btn-link" type="button" onclick="toast('原型：操作日志占位')">操作日志</button>`
+          : `<span class="text-muted">—</span>
+             <button class="btn-link" type="button" onclick="toast('原型：账单明细占位')">账单明细</button>
+             <button class="btn-link" type="button" onclick="toast('原型：操作日志占位')">操作日志</button>`;
+        return `<tr>
+          <td>${b.billType}</td>
+          <td>${b.period}</td>
+          <td>${b.biz}</td>
+          <td>${b.item}</td>
+          <td class="text-right ${amountClass(b.amount)}">${fmt(b.amount)}</td>
+          <td class="text-right ${amountClass(b.amount)}">${fmt(b.amount)}</td>
+          <td><span class="tag ${b.status === '待开票' ? 'tag-orange' : 'tag-green'}">${b.status}</span></td>
+          <td class="ops-cell">${ops}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function onClickUpload(id) {
+      const bill = bills.find(b => b.id === id);
+      if (!bill || bill.status !== '待开票') return;
+      currentBillId = id;
+      const negs = negativePending();
+      if (negs.length > 0) {
+        openOffsetConfirm(bill, negs);
+      } else {
+        openSingleUpload(bill);
+      }
+    }
+
+    function openOffsetConfirm(bill, negs) {
+      const negSum = round2(negs.reduce((s, b) => s + b.amount, 0));
+      document.getElementById('offsetConfirmSummary').innerHTML = `
+        <div class="info-row"><span class="info-label">当前账单</span><span class="info-value">${bill.period} · <strong class="${amountClass(bill.amount)}">${fmt(bill.amount)}</strong></span></div>
+        <div class="info-row"><span class="info-label">可冲抵负数</span><span class="info-value">${negs.length} 条，合计 <strong class="amount-neg">${fmt(negSum)}</strong></span></div>
+      `;
+      openModal('offsetConfirmModal');
+    }
+
+    function confirmUploadSingleOnly() {
+      closeModal('offsetConfirmModal');
+      const bill = bills.find(b => b.id === currentBillId);
+      if (bill) openSingleUpload(bill);
+    }
+
+    function confirmGoMerge() {
+      closeModal('offsetConfirmModal');
+      openMergeUpload(currentBillId);
+    }
+
+    function openSingleUpload(bill) {
+      document.getElementById('singleAmountText').textContent = fmt(bill.amount);
+      document.getElementById('singleDetailBody').innerHTML = `
+        <tr>
+          <td>${bill.period}</td>
+          <td>${bill.item}</td>
+          <td class="text-right ${amountClass(bill.amount)}">${fmt(bill.amount)}</td>
+        </tr>`;
+      openModal('singleUploadModal');
+    }
+
+    /** 贪心预勾选：锚定账单 + 尽量多冲抵负数且合计仍 ≥ 0 */
+    function pickOffsetSelection(anchorId) {
+      const pending = pendingBills();
+      const selected = new Set();
+      const anchor = pending.find(b => b.id === anchorId);
+      let total = 0;
+      if (anchor) {
+        selected.add(anchor.id);
+        total = round2(anchor.amount);
+      }
+      const negs = pending
+        .filter(b => b.amount < 0 && b.id !== anchorId)
+        .sort((a, b) => a.amount - b.amount); // 绝对值大的优先尝试
+      // 优先尝试绝对值从大到小，能加则加
+      negs.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+      for (const n of negs) {
+        const next = round2(total + n.amount);
+        if (next >= 0) {
+          selected.add(n.id);
+          total = next;
+        }
+      }
+      // 若锚定本身为负且合计仍负，再补正数
+      if (total < 0) {
+        const pos = pending
+          .filter(b => b.amount > 0 && !selected.has(b.id))
+          .sort((a, b) => b.amount - a.amount);
+        for (const p of pos) {
+          selected.add(p.id);
+          total = round2(total + p.amount);
+          if (total >= 0) break;
+        }
+      }
+      return selected;
+    }
+
+    function openMergeUpload(anchorId) {
+      const pending = pendingBills();
+      if (!pending.length) {
+        toast('暂无待开票账单');
+        return;
+      }
+      if (anchorId != null) {
+        mergeSelected = pickOffsetSelection(anchorId);
+      } else {
+        mergeSelected = new Set();
+      }
+      renderMergeTable();
+      openModal('mergeUploadModal');
+    }
+
+    function renderMergeTable() {
+      const pending = pendingBills();
+      const body = document.getElementById('mergeBody');
+      body.innerHTML = pending.map(b => {
+        const checked = mergeSelected.has(b.id) ? 'checked' : '';
+        return `<tr>
+          <td><input type="checkbox" data-id="${b.id}" ${checked} onchange="toggleMergeOne(${b.id}, this.checked)"></td>
+          <td>${b.period}</td>
+          <td>${b.biz}</td>
+          <td>${b.item}</td>
+          <td class="text-right ${amountClass(b.amount)}">${fmt(b.amount)}</td>
+          <td><span class="tag tag-orange">${b.status}</span></td>
+        </tr>`;
+      }).join('');
+      document.getElementById('mergeCheckAll').checked =
+        pending.length > 0 && pending.every(b => mergeSelected.has(b.id));
+      updateMergeTotal();
+    }
+
+    function toggleMergeOne(id, checked) {
+      if (checked) mergeSelected.add(id);
+      else mergeSelected.delete(id);
+      renderMergeTable();
+    }
+
+    function toggleMergeAll(checked) {
+      const pending = pendingBills();
+      mergeSelected = checked ? new Set(pending.map(b => b.id)) : new Set();
+      renderMergeTable();
+    }
+
+    function updateMergeTotal() {
+      const pending = pendingBills();
+      const total = round2(
+        pending.filter(b => mergeSelected.has(b.id)).reduce((s, b) => s + b.amount, 0)
+      );
+      document.getElementById('mergeAmountText').textContent = fmt(total);
+      const hint = document.getElementById('mergeNegHint');
+      const btn = document.getElementById('mergeSubmitBtn');
+      const invalid = mergeSelected.size === 0 || total < 0;
+      hint.style.display = total < 0 ? 'block' : 'none';
+      btn.disabled = invalid;
+      btn.classList.toggle('btn-disabled', invalid);
+    }
+
+    function submitSingleUpload() {
+      const bill = bills.find(b => b.id === currentBillId);
+      if (!bill) return;
+      bill.status = '已上传';
+      closeModal('singleUploadModal');
+      renderList();
+      toast('已提交本条发票（原型）');
+    }
+
+    function submitMergeUpload() {
+      const pending = pendingBills();
+      const total = round2(
+        pending.filter(b => mergeSelected.has(b.id)).reduce((s, b) => s + b.amount, 0)
+      );
+      if (mergeSelected.size === 0 || total < 0) return;
+      bills.forEach(b => {
+        if (mergeSelected.has(b.id)) b.status = '已上传';
+      });
+      mergeSelected = new Set();
+      closeModal('mergeUploadModal');
+      renderList();
+      toast(`已合并上传 ${fmt(total)} 元发票（原型）`);
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
