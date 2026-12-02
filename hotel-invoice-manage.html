@@ -169,52 +169,50 @@
     </div>
   </div>
 
-  <!-- 合并上传 -->
+  <!-- 合并上传（对齐现网弹窗样式与字段，增加勾选自选） -->
   <div class="modal-overlay" id="mergeUploadModal">
-    <div class="modal modal-wide">
-      <div class="modal-header">
-        <div class="modal-title">合并上传发票</div>
-        <button class="modal-close" type="button" onclick="closeModal('mergeUploadModal')">×</button>
+    <div class="modal sys-modal">
+      <div class="sys-modal-header">
+        <div class="sys-modal-title">合并上传发票</div>
+        <button class="sys-modal-close" type="button" onclick="closeModal('mergeUploadModal')" aria-label="关闭">×</button>
       </div>
-      <div class="modal-body">
-        <div class="status-banner info" style="margin-bottom:12px" id="mergeScopeBanner">
-          已列出同业务类型下的全部正负待开票账单，请自行勾选需要合并冲抵的账单。拟上传金额为勾选合计，须 ≥ 0 后方可提交。
+      <div class="sys-modal-body">
+        <div class="sys-merge-amount">合并上传发票金额 <span id="mergeAmountText">0.00</span></div>
+        <div class="sys-merge-tip" id="mergeScopeBanner">请勾选同业务类型下需要冲抵的正负账单，金额随勾选实时汇总。</div>
+        <div class="sys-merge-warn" id="mergeNegHint" style="display:none">当前勾选合计为负，请再勾选正数账单使合计 ≥ 0。</div>
+        <div class="sys-table-wrap">
+          <table class="sys-table">
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" id="mergeCheckAll" onchange="toggleMergeAll(this.checked)"></th>
+                <th>账期类型</th>
+                <th>账单周期</th>
+                <th>业务类型</th>
+                <th>开票项目</th>
+                <th class="text-right">酒店未开金额</th>
+              </tr>
+            </thead>
+            <tbody id="mergeBody"></tbody>
+          </table>
         </div>
-        <div class="upload-amount-line">拟上传发票金额：<strong id="mergeAmountText">0.00</strong></div>
-        <div class="status-banner danger" id="mergeNegHint" style="display:none;margin-top:8px">
-          当前勾选合计为负，请再勾选正数账单使合计 ≥ 0。
-        </div>
-        <table class="data-table" style="margin-top:12px">
-          <thead>
-            <tr>
-              <th style="width:48px"><input type="checkbox" id="mergeCheckAll" onchange="toggleMergeAll(this.checked)"></th>
-              <th>账单周期</th>
-              <th>业务类型</th>
-              <th>开票项目</th>
-              <th class="text-right">酒店未开金额</th>
-              <th>开票状态</th>
-            </tr>
-          </thead>
-          <tbody id="mergeBody"></tbody>
-        </table>
-        <div class="form-grid" style="margin-top:16px">
-          <div class="form-item">
-            <label>发票类型</label>
-            <div class="radio-row">
-              <label><input type="radio" name="mergeInvType" value="电子" checked> 电子</label>
-              <label><input type="radio" name="mergeInvType" value="纸质"> 纸质</label>
-            </div>
+        <div class="sys-form-row">
+          <label class="sys-form-label"><span class="req">*</span>发票类型</label>
+          <div class="radio-row">
+            <label><input type="radio" name="mergeInvType" value="普票" checked> 普票</label>
+            <label><input type="radio" name="mergeInvType" value="纸票"> 纸票</label>
           </div>
-          <div class="form-item">
-            <label>上传发票</label>
-            <button class="btn-link" type="button" onclick="toast('原型：已选择发票文件')">点击上传</button>
-            <div class="form-hint">电子发票须为 .ofd 或 .pdf 格式</div>
+        </div>
+        <div class="sys-form-row">
+          <label class="sys-form-label"><span class="req">*</span>上传发票</label>
+          <div>
+            <button class="sys-upload-btn" type="button" onclick="toast('原型：已选择发票文件')">点击上传</button>
+            <div class="form-hint">格式：电子普票仅支持ofd、pdf格式发票原件</div>
           </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-default" type="button" onclick="closeModal('mergeUploadModal')">取消</button>
-        <button class="btn btn-primary" type="button" id="mergeSubmitBtn" onclick="submitMergeUpload()">确定</button>
+      <div class="sys-modal-footer">
+        <button class="sys-btn-primary" type="button" id="mergeSubmitBtn" onclick="submitMergeUpload()">确定(Y)</button>
+        <button class="sys-btn-ghost" type="button" onclick="closeModal('mergeUploadModal')">取消(X)</button>
       </div>
     </div>
   </div>
@@ -225,12 +223,12 @@
     const round2 = n => Math.round(n * 100) / 100;
 
     let bills = [
-      { id: 1, billType: '周结', period: '2025-10-13 ~ 2025-10-19', biz: '直销预付', item: '*生活服务*旅游服务', amount: 123.00, status: '待开票' },
-      { id: 2, billType: '周结', period: '2025-10-06 ~ 2025-10-12', biz: '直销预付', item: '*生活服务*旅游服务', amount: 1184.00, status: '待开票' },
-      { id: 3, billType: '周结', period: '2025-09-29 ~ 2025-10-05', biz: '直销预付', item: '*生活服务*旅游服务', amount: 129.00, status: '待开票' },
-      { id: 4, billType: '周结', period: '2025-09-22 ~ 2025-09-28', biz: '直销预付', item: '*生活服务*旅游服务', amount: -230.00, status: '待开票' },
-      { id: 5, billType: '周结', period: '2025-09-01 ~ 2025-09-07', biz: '直销预付', item: '*生活服务*旅游服务', amount: 1223.00, status: '待开票' },
-      { id: 6, billType: '周结', period: '2025-08-18 ~ 2025-08-24', biz: '直销预付', item: '*生活服务*旅游服务', amount: -2104.00, status: '待开票' }
+      { id: 1, billType: '周结', period: '2025-10-13~2025-10-19', biz: '直销预付', item: '生产生活服务费', amount: 123.00, status: '待开票' },
+      { id: 2, billType: '周结', period: '2025-10-06~2025-10-12', biz: '直销预付', item: '生产生活服务费', amount: 1184.00, status: '待开票' },
+      { id: 3, billType: '周结', period: '2025-09-29~2025-10-05', biz: '直销预付', item: '生产生活服务费', amount: 129.00, status: '待开票' },
+      { id: 4, billType: '周结', period: '2025-09-22~2025-09-28', biz: '直销预付', item: '生产生活服务费', amount: -230.00, status: '待开票' },
+      { id: 5, billType: '周结', period: '2025-09-01~2025-09-07', biz: '直销预付', item: '生产生活服务费', amount: 1223.00, status: '待开票' },
+      { id: 6, billType: '周结', period: '2025-08-18~2025-08-24', biz: '直销预付', item: '生产生活服务费', amount: -2104.00, status: '待开票' }
     ];
 
     let currentBillId = null;
@@ -344,7 +342,7 @@
       const posCount = scoped.filter(b => b.amount > 0).length;
       const negCount = scoped.filter(b => b.amount < 0).length;
       document.getElementById('mergeScopeBanner').textContent =
-        `业务类型「${mergeBizType}」共 ${scoped.length} 条待开票（正数 ${posCount} / 负数 ${negCount}）。请自行勾选需要合并冲抵的账单，拟上传金额为勾选合计，须 ≥ 0 后方可提交。`;
+        `业务类型「${mergeBizType}」待开票 ${scoped.length} 条（正数 ${posCount} / 负数 ${negCount}），请勾选需要合并冲抵的账单。`;
 
       renderMergeTable();
       openModal('mergeUploadModal');
@@ -361,11 +359,11 @@
         const checked = mergeSelected.has(b.id) ? 'checked' : '';
         return `<tr>
           <td><input type="checkbox" data-id="${b.id}" ${checked} onchange="toggleMergeOne(${b.id}, this.checked)"></td>
+          <td>${b.billType}</td>
           <td>${b.period}</td>
           <td>${b.biz}</td>
-          <td>${b.item}</td>
+          <td title="${b.item}">${b.item}</td>
           <td class="text-right ${amountClass(b.amount)}">${fmt(b.amount)}</td>
-          <td><span class="tag tag-orange">${b.status}</span></td>
         </tr>`;
       }).join('');
       document.getElementById('mergeCheckAll').checked =
