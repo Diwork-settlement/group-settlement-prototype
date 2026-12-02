@@ -315,7 +315,7 @@
       openModal('singleUploadModal');
     }
 
-    /** 贪心预勾选：锚定账单 + 尽量多冲抵负数且合计仍 ≥ 0 */
+    /** 贪心预勾选：锚定账单 + 尽量冲抵负数；必要时补勾其他正数使合计 ≥ 0 */
     function pickOffsetSelection(anchorId) {
       const pending = pendingBills();
       const selected = new Set();
@@ -325,24 +325,37 @@
         selected.add(anchor.id);
         total = round2(anchor.amount);
       }
+
+      const unusedPositives = () => pending
+        .filter(b => b.amount > 0 && !selected.has(b.id))
+        .sort((a, b) => b.amount - a.amount);
+
       const negs = pending
         .filter(b => b.amount < 0 && b.id !== anchorId)
-        .sort((a, b) => a.amount - b.amount); // 绝对值大的优先尝试
-      // 优先尝试绝对值从大到小，能加则加
-      negs.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+
       for (const n of negs) {
-        const next = round2(total + n.amount);
+        let next = round2(total + n.amount);
         if (next >= 0) {
           selected.add(n.id);
           total = next;
+          continue;
+        }
+        // 负数单独冲不过时，先补正数再尝试纳入该负数
+        for (const p of unusedPositives()) {
+          selected.add(p.id);
+          total = round2(total + p.amount);
+          next = round2(total + n.amount);
+          if (next >= 0) {
+            selected.add(n.id);
+            total = next;
+            break;
+          }
         }
       }
-      // 若锚定本身为负且合计仍负，再补正数
+
       if (total < 0) {
-        const pos = pending
-          .filter(b => b.amount > 0 && !selected.has(b.id))
-          .sort((a, b) => b.amount - a.amount);
-        for (const p of pos) {
+        for (const p of unusedPositives()) {
           selected.add(p.id);
           total = round2(total + p.amount);
           if (total >= 0) break;
