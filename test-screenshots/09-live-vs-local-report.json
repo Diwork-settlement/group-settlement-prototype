@@ -1,0 +1,142 @@
+{
+  "live": {
+    "confirm_styled": true,
+    "confirm_broken": false,
+    "merge_styled": true,
+    "confirm": {
+      "shown": true,
+      "title": "建议合并上传",
+      "headerClass": "sys-modal-header",
+      "headerBg": "rgb(59, 124, 255)",
+      "headerPadding": "12px 16px",
+      "titleColor": "rgb(255, 255, 255)",
+      "buttons": [
+        {
+          "text": "合并上传",
+          "className": "sys-btn-primary",
+          "bg": "rgb(59, 124, 255)",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "仅上传本条",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "取消",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        }
+      ],
+      "cssVarBlue": "#3b7cff"
+    },
+    "merge": {
+      "shown": true,
+      "title": "合并上传发票",
+      "headerClass": "sys-modal-header",
+      "headerBg": "rgb(59, 124, 255)",
+      "headerPadding": "12px 16px",
+      "titleColor": "rgb(255, 255, 255)",
+      "buttons": [
+        {
+          "text": "确定(Y)",
+          "className": "sys-btn-primary",
+          "bg": "rgb(59, 124, 255)",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "取消(X)",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        }
+      ],
+      "cssVarBlue": "#3b7cff"
+    },
+    "css_rule_present": true,
+    "conf_path": "/workspace/test-screenshots/09-live-suggest-confirm-modal.png",
+    "merge_path": "/workspace/test-screenshots/09-live-merge-upload-modal.png"
+  },
+  "local": {
+    "confirm_styled": true,
+    "confirm_broken": false,
+    "merge_styled": true,
+    "confirm": {
+      "shown": true,
+      "title": "建议合并上传",
+      "headerClass": "sys-modal-header",
+      "headerBg": "rgb(59, 124, 255)",
+      "headerPadding": "12px 16px",
+      "titleColor": "rgb(255, 255, 255)",
+      "buttons": [
+        {
+          "text": "合并上传",
+          "className": "sys-btn-primary",
+          "bg": "rgb(59, 124, 255)",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "仅上传本条",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "取消",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        }
+      ],
+      "cssVarBlue": "#3b7cff"
+    },
+    "merge": {
+      "shown": true,
+      "title": "合并上传发票",
+      "headerClass": "sys-modal-header",
+      "headerBg": "rgb(59, 124, 255)",
+      "headerPadding": "12px 16px",
+      "titleColor": "rgb(255, 255, 255)",
+      "buttons": [
+        {
+          "text": "确定(Y)",
+          "className": "sys-btn-primary",
+          "bg": "rgb(59, 124, 255)",
+          "color": "rgb(255, 255, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        },
+        {
+          "text": "取消(X)",
+          "className": "sys-btn-ghost",
+          "bg": "rgb(255, 255, 255)",
+          "color": "rgb(59, 124, 255)",
+          "border": "rgb(59, 124, 255)",
+          "padding": "0px 16px"
+        }
+      ],
+      "cssVarBlue": "#3b7cff"
+    },
+    "css_rule_present": true,
+    "conf_path": "/workspace/test-screenshots/09-local-suggest-confirm-modal.png",
+    "merge_path": "/workspace/test-screenshots/09-local-merge-upload-modal.png"
+  }
+}
