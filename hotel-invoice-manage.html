@@ -118,7 +118,7 @@
       </div>
       <div class="modal-body">
         <div class="status-banner pending" id="offsetConfirmBanner">
-          当前存在负数欠票账单。若仅上传本条正数发票，负数欠票仍会挂账，可能导致直销账款冻结。可将正负账单合并上传做冲抵。
+          当前存在负数欠票账单。若仅上传本条正数发票，负数欠票仍会挂账，可能导致直销账款冻结。建议合并上传：将列出同业务类型全部正负账单，由您自行勾选冲抵。
         </div>
         <div class="confirm-summary" id="offsetConfirmSummary"></div>
       </div>
@@ -177,8 +177,8 @@
         <button class="modal-close" type="button" onclick="closeModal('mergeUploadModal')">×</button>
       </div>
       <div class="modal-body">
-        <div class="status-banner info" style="margin-bottom:12px">
-          勾选同业务类型下的正负待开票账单，合计金额为拟上传发票金额。合计须 ≥ 0 后方可提交。
+        <div class="status-banner info" style="margin-bottom:12px" id="mergeScopeBanner">
+          已列出同业务类型下的全部正负待开票账单，请自行勾选需要合并冲抵的账单。拟上传金额为勾选合计，须 ≥ 0 后方可提交。
         </div>
         <div class="upload-amount-line">拟上传发票金额：<strong id="mergeAmountText">0.00</strong></div>
         <div class="status-banner danger" id="mergeNegHint" style="display:none;margin-top:8px">
@@ -234,10 +234,15 @@
     ];
 
     let currentBillId = null;
+    let mergeBizType = null;
     let mergeSelected = new Set();
 
     function pendingBills() {
       return bills.filter(b => b.status === '待开票');
+    }
+
+    function pendingByBiz(biz) {
+      return pendingBills().filter(b => b.biz === biz);
     }
 
     function negativePending() {
@@ -315,72 +320,42 @@
       openModal('singleUploadModal');
     }
 
-    /** 贪心预勾选：锚定账单 + 尽量冲抵负数；必要时补勾其他正数使合计 ≥ 0 */
-    function pickOffsetSelection(anchorId) {
-      const pending = pendingBills();
-      const selected = new Set();
-      const anchor = pending.find(b => b.id === anchorId);
-      let total = 0;
-      if (anchor) {
-        selected.add(anchor.id);
-        total = round2(anchor.amount);
-      }
-
-      const unusedPositives = () => pending
-        .filter(b => b.amount > 0 && !selected.has(b.id))
-        .sort((a, b) => b.amount - a.amount);
-
-      const negs = pending
-        .filter(b => b.amount < 0 && b.id !== anchorId)
-        .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-
-      for (const n of negs) {
-        let next = round2(total + n.amount);
-        if (next >= 0) {
-          selected.add(n.id);
-          total = next;
-          continue;
-        }
-        // 负数单独冲不过时，先补正数再尝试纳入该负数
-        for (const p of unusedPositives()) {
-          selected.add(p.id);
-          total = round2(total + p.amount);
-          next = round2(total + n.amount);
-          if (next >= 0) {
-            selected.add(n.id);
-            total = next;
-            break;
-          }
-        }
-      }
-
-      if (total < 0) {
-        for (const p of unusedPositives()) {
-          selected.add(p.id);
-          total = round2(total + p.amount);
-          if (total >= 0) break;
-        }
-      }
-      return selected;
-    }
-
     function openMergeUpload(anchorId) {
       const pending = pendingBills();
       if (!pending.length) {
         toast('暂无待开票账单');
         return;
       }
-      if (anchorId != null) {
-        mergeSelected = pickOffsetSelection(anchorId);
-      } else {
-        mergeSelected = new Set();
+
+      const anchor = anchorId != null ? bills.find(b => b.id === anchorId) : null;
+      mergeBizType = (anchor && anchor.biz) || pending[0].biz;
+      const scoped = pendingByBiz(mergeBizType);
+      if (!scoped.length) {
+        toast('该业务类型暂无待开票账单');
+        return;
       }
+
+      // 只带出同类型全部正负账单，由酒店自行勾选；从单条入口进入时仅预勾当前行作提示
+      mergeSelected = new Set();
+      if (anchor && scoped.some(b => b.id === anchor.id)) {
+        mergeSelected.add(anchor.id);
+      }
+
+      const posCount = scoped.filter(b => b.amount > 0).length;
+      const negCount = scoped.filter(b => b.amount < 0).length;
+      document.getElementById('mergeScopeBanner').textContent =
+        `业务类型「${mergeBizType}」共 ${scoped.length} 条待开票（正数 ${posCount} / 负数 ${negCount}）。请自行勾选需要合并冲抵的账单，拟上传金额为勾选合计，须 ≥ 0 后方可提交。`;
+
       renderMergeTable();
       openModal('mergeUploadModal');
     }
 
+    function mergeCandidates() {
+      return mergeBizType ? pendingByBiz(mergeBizType) : pendingBills();
+    }
+
     function renderMergeTable() {
-      const pending = pendingBills();
+      const pending = mergeCandidates();
       const body = document.getElementById('mergeBody');
       body.innerHTML = pending.map(b => {
         const checked = mergeSelected.has(b.id) ? 'checked' : '';
@@ -405,13 +380,13 @@
     }
 
     function toggleMergeAll(checked) {
-      const pending = pendingBills();
+      const pending = mergeCandidates();
       mergeSelected = checked ? new Set(pending.map(b => b.id)) : new Set();
       renderMergeTable();
     }
 
     function updateMergeTotal() {
-      const pending = pendingBills();
+      const pending = mergeCandidates();
       const total = round2(
         pending.filter(b => mergeSelected.has(b.id)).reduce((s, b) => s + b.amount, 0)
       );
@@ -434,7 +409,7 @@
     }
 
     function submitMergeUpload() {
-      const pending = pendingBills();
+      const pending = mergeCandidates();
       const total = round2(
         pending.filter(b => mergeSelected.has(b.id)).reduce((s, b) => s + b.amount, 0)
       );
@@ -443,6 +418,7 @@
         if (mergeSelected.has(b.id)) b.status = '已上传';
       });
       mergeSelected = new Set();
+      mergeBizType = null;
       closeModal('mergeUploadModal');
       renderList();
       toast(`已合并上传 ${fmt(total)} 元发票（原型）`);
