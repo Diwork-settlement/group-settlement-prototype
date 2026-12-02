@@ -1053,3 +1053,25 @@
   cursor: pointer;
 }
 .sys-btn-ghost:hover { background: #f0f6ff; }
+
+/* 建议合并上传确认弹窗 */
+.sys-confirm-banner {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #d48806;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 2px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.sys-confirm-summary {
+  border: 1px solid #e8e8e8;
+  border-radius: 2px;
+  background: #fafafa;
+  padding: 12px 14px;
+}
+.sys-confirm-summary .info-row { margin-bottom: 8px; }
+.sys-confirm-summary .info-row:last-child { margin-bottom: 0; }
+.sys-confirm-summary .info-label { color: var(--text-muted); }
+.sys-confirm-summary .info-value { color: var(--text); }

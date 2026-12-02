@@ -109,23 +109,23 @@
     </div>
   </div>
 
-  <!-- 二次确认：建议合并上传 -->
+  <!-- 二次确认：建议合并上传（对齐现网弹窗样式） -->
   <div class="modal-overlay" id="offsetConfirmModal">
-    <div class="modal" style="width:520px">
-      <div class="modal-header">
-        <div class="modal-title">建议合并上传</div>
-        <button class="modal-close" type="button" onclick="closeModal('offsetConfirmModal')">×</button>
+    <div class="modal sys-modal" style="width:520px">
+      <div class="sys-modal-header">
+        <div class="sys-modal-title">建议合并上传</div>
+        <button class="sys-modal-close" type="button" onclick="closeModal('offsetConfirmModal')" aria-label="关闭">×</button>
       </div>
-      <div class="modal-body">
-        <div class="status-banner pending" id="offsetConfirmBanner">
+      <div class="sys-modal-body">
+        <div class="sys-confirm-banner" id="offsetConfirmBanner">
           当前存在负数欠票账单。若仅上传本条正数发票，负数欠票仍会挂账，可能导致直销账款冻结。建议合并上传：将列出同业务类型全部正负账单，由您自行勾选冲抵。
         </div>
-        <div class="confirm-summary" id="offsetConfirmSummary"></div>
+        <div class="sys-confirm-summary" id="offsetConfirmSummary"></div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-default" type="button" onclick="closeModal('offsetConfirmModal')">取消</button>
-        <button class="btn btn-default" type="button" onclick="confirmUploadSingleOnly()">仅上传本条</button>
-        <button class="btn btn-primary" type="button" onclick="confirmGoMerge()">合并上传</button>
+      <div class="sys-modal-footer">
+        <button class="sys-btn-primary" type="button" onclick="confirmGoMerge()">合并上传</button>
+        <button class="sys-btn-ghost" type="button" onclick="confirmUploadSingleOnly()">仅上传本条</button>
+        <button class="sys-btn-ghost" type="button" onclick="closeModal('offsetConfirmModal')">取消</button>
       </div>
     </div>
   </div>
