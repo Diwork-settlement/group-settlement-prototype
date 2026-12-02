@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>发票管理 - 正负冲抵引导</title>
-  <link rel="stylesheet" href="css/common.css?v=20261202c">
-  <link rel="stylesheet" href="css/settlement.css?v=20261202c">
+  <link rel="stylesheet" href="css/common.css?v=20261202d">
+  <link rel="stylesheet" href="css/settlement.css?v=20261202d">
   <style>
     /* 关键弹窗样式：避免旧版 CSS 缓存导致未套上现网蓝底 */
     .modal.sys-modal {
@@ -361,17 +361,15 @@
       currentBillId = id;
       const negs = negativePending();
       if (negs.length > 0) {
-        openOffsetConfirm(bill, negs);
+        openOffsetConfirm(bill);
       } else {
         openSingleUpload(bill);
       }
     }
 
-    function openOffsetConfirm(bill, negs) {
-      const negSum = round2(negs.reduce((s, b) => s + b.amount, 0));
+    function openOffsetConfirm(bill) {
       document.getElementById('offsetConfirmSummary').innerHTML = `
         <div class="info-row"><span class="info-label">当前账单</span><span class="info-value">${bill.period} · <strong class="${amountClass(bill.amount)}">${fmt(bill.amount)}</strong></span></div>
-        <div class="info-row"><span class="info-label">可冲抵负数</span><span class="info-value">${negs.length} 条，合计 <strong class="amount-neg">${fmt(negSum)}</strong></span></div>
       `;
       openModal('offsetConfirmModal');
     }
